@@ -122,13 +122,13 @@ mv case_*_out.txt ../results/boundary/
 ```sh
 cd boundary
 # OR 形・AND 形の lemma（all-traces）：まず制約なし
-tamarin-prover --derivcheck-timeout=60 --prove=i_secrecy_sk_not_Leak_IPK case_i_secrecy_sk.spthy
+tamarin-prover --derivcheck-timeout=60 --prove=i_secrecy_sk_not_Leak_Ipk case_i_secrecy_sk.spthy
 
 # 制約なしで反例探索が終わらない lemma：探索制約つき（falsified だけを採用する）
 tamarin-prover --derivcheck-timeout=60 -D=SEARCH --prove=auth_I_R_not_Leak_peerNOsK case_auth_I_R.spthy
 
 # attack_*（exists-trace）：探索制約つき
-tamarin-prover --derivcheck-timeout=60 -D=SEARCH --prove=attack_I_R_by_IPK_peerNOsK case_auth_I_R.spthy
+tamarin-prover --derivcheck-timeout=60 -D=SEARCH --prove=attack_I_R_by_Ipk_peerNOsK case_auth_I_R.spthy
 ```
 
 探索制約（ファブリック 1 つ、Initiator と Responder 各 1 セッション、ノード 2 台、期限切れなし）はトレースを絞るだけなので、その中で見つかった反例・攻撃トレースは元のモデルでも成り立つ。制約つきで出た all-traces の verified は証明にならないので使わない。
