@@ -9,30 +9,30 @@ boundary_SS_I	正確	(なし)	verified	860	226
 boundary_SS_R	正確	(なし)	verified	142	38
 attack_SS_I_iEph	正確	-D=SEARCH	verified	16	21
 attack_SS_I_rEph	正確	-D=SEARCH	verified	18	37
-attack_SS_I_IPK_peerNOsK	正確	-D=SEARCH	verified	22	70
+attack_SS_I_IPK_peerNOsk	正確	-D=SEARCH	verified	22	70
 attack_SS_R_iEph	正確	-D=SEARCH	verified	18	37
 attack_SS_R_rEph	正確	-D=SEARCH	verified	19	51
-attack_SS_R_IPK_peerNOsK	正確	-D=SEARCH	verified	24	75
+attack_SS_R_IPk_peerNOsk	正確	-D=SEARCH	verified	24	75
 boundary_sk_I	正確	(なし)	verified	854	258
 boundary_sk_R	正確	(なし)	verified	132	44
-attack_sk_I_IPK_peerNOsK	正確	-D=SEARCH	verified	25	44
-attack_sk_I_IPK_iEph	正確	-D=SEARCH	verified	21	33
-attack_sk_I_IPK_rEph	正確	-D=SEARCH	verified	23	46
-attack_sk_R_IPK_peerNOsK	正確	-D=SEARCH	verified	26	64
-attack_sk_R_IPK_iEph	正確	-D=SEARCH	verified	22	57
-attack_sk_R_IPK_rEph	正確	-D=SEARCH	verified	23	82
+attack_sk_I_IPk_peerNOsk	正確	-D=SEARCH	verified	25	44
+attack_sk_I_IPk_iEph	正確	-D=SEARCH	verified	21	33
+attack_sk_I_IPk_rEph	正確	-D=SEARCH	verified	23	46
+attack_sk_R_IPk_peerNOsk	正確	-D=SEARCH	verified	26	64
+attack_sk_R_IPk_iEph	正確	-D=SEARCH	verified	22	57
+attack_sk_R_IPk_rEph	正確	-D=SEARCH	verified	23	82
 forward_secrecy_sk_I	正確	(なし)	verified	847	263
 forward_secrecy_sk_R	正確	(なし)	verified	119	40
 forward_secrecy_SS_I	正確	(なし)	verified	845	214
 forward_secrecy_SS_R	正確	(なし)	verified	113	36
 boundary_auth_I_R	正確	(なし)	verified	872	231
 boundary_auth_R_I	正確	(なし)	verified	188	46
-attack_auth_I_R_IPK_peerNOsK	正確	-D=SEARCH	verified	22	73
-attack_auth_I_R_IPK_iEph	正確	-D=SEARCH	verified	25	36
-attack_auth_I_R_IPK_rEph	正確	-D=SEARCH	verified	27	48
-attack_auth_R_I_IPK_peerNOsK	正確	-D=SEARCH	verified	24	83
-attack_auth_R_I_IPK_iEph	正確	-D=SEARCH	verified	27	72
-attack_auth_R_I_IPK_rEph	正確	-D=SEARCH	verified	28	57
+attack_auth_I_R_IPk_peerNOsk	正確	-D=SEARCH	verified	22	73
+attack_auth_I_R_IPk_iEph	正確	-D=SEARCH	verified	25	36
+attack_auth_I_R_IPk_rEph	正確	-D=SEARCH	verified	27	48
+attack_auth_R_I_IPk_peerNOsk	正確	-D=SEARCH	verified	24	83
+attack_auth_R_I_IPk_iEph	正確	-D=SEARCH	verified	27	72
+attack_auth_R_I_IPk_rEph	正確	-D=SEARCH	verified	28	57
 expiry_executable	正確	-D=SEARCH_EXP	verified	18	24
 no_commit_after_peer_expiry_I	正確	(なし)	verified	2	16
 no_commit_after_peer_expiry_R	正確	(なし)	verified	2	15
@@ -45,17 +45,17 @@ attack_expired_key_I_R	正確	-D=SEARCH_EXP	トレースなし（探索制約の
 attack_expired_key_R_I	正確	-D=SEARCH_EXP	トレースなし（探索制約の中で）	2	16
 attack_expired_key_sk_I	正確	-D=SEARCH_EXP	トレースなし（探索制約の中で）	2	15
 attack_expired_key_sk_R	正確	-D=SEARCH_EXP	トレースなし（探索制約の中で）	2	16
-expiry_executable	LKGT	-D=LKGT -D=SEARCH_EXP	verified	18	24
-no_commit_after_peer_expiry_I	LKGT	-D=LKGT -D=SEARCH_EXP	falsified	13	21
-no_commit_after_peer_expiry_R	LKGT	-D=LKGT -D=SEARCH_EXP	falsified	15	51
-no_commit_after_own_expiry_I	LKGT	-D=LKGT -D=SEARCH_EXP	falsified	13	21
-auth_I_R_leak_after_expiry_harmless	LKGT	-D=LKGT -D=SEARCH_EXP	falsified	23	33
-auth_R_I_leak_after_expiry_harmless	LKGT	-D=LKGT	TIMEOUT（証明も反例も出ず）		1801
-sk_I_leak_after_expiry_harmless	LKGT	-D=LKGT -D=SEARCH_EXP	falsified	25	35
-sk_R_leak_after_expiry_harmless	LKGT	-D=LKGT -D=SEARCH_EXP	falsified	26	874
-attack_expired_key_I_R	LKGT	-D=LKGT -D=SEARCH_EXP	verified	23	30
-attack_expired_key_R_I	LKGT	-D=LKGT -D=SEARCH_EXP	verified	25	31
-attack_expired_key_sk_I	LKGT	-D=LKGT -D=SEARCH_EXP	verified	26	26
-attack_expired_key_sk_R	LKGT	-D=LKGT -D=SEARCH_EXP	verified	27	31
-lkgt_safe_after_clock_catchup_R	LKGT	-D=LKGT	verified	2	31
-lkgt_safe_after_clock_catchup_I	LKGT	-D=LKGT	verified	2	31
+expiry_executable	LkGT	-D=LkGT -D=SEARCH_EXP	verified	18	24
+no_commit_after_peer_expiry_I	LkGT	-D=LkGT -D=SEARCH_EXP	falsified	13	21
+no_commit_after_peer_expiry_R	LkGT	-D=LkGT -D=SEARCH_EXP	falsified	15	51
+no_commit_after_own_expiry_I	LkGT	-D=LkGT -D=SEARCH_EXP	falsified	13	21
+auth_I_R_leak_after_expiry_harmless	LkGT	-D=LkGT -D=SEARCH_EXP	falsified	23	33
+auth_R_I_leak_after_expiry_harmless	LkGT	-D=LkGT	TIMEOUT（証明も反例も出ず）		1801
+sk_I_leak_after_expiry_harmless	LkGT	-D=LkGT -D=SEARCH_EXP	falsified	25	35
+sk_R_leak_after_expiry_harmless	LkGT	-D=LkGT -D=SEARCH_EXP	falsified	26	874
+attack_expired_key_I_R	LkGT	-D=LkGT -D=SEARCH_EXP	verified	23	30
+attack_expired_key_R_I	LkGT	-D=LkGT -D=SEARCH_EXP	verified	25	31
+attack_expired_key_sk_I	LkGT	-D=LkGT -D=SEARCH_EXP	verified	26	26
+attack_expired_key_sk_R	LkGT	-D=LkGT -D=SEARCH_EXP	verified	27	31
+lkgt_safe_after_clock_catchup_R	LkGT	-D=LkGT	verified	2	31
+lkgt_safe_after_clock_catchup_I	LkGT	-D=LKGT	verified	2	31
