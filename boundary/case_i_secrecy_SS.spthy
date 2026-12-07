@@ -21,34 +21,34 @@ rule Fabric_Setup:
 
 rule Node_Commission:
   let
-    body = <~nid, ~fid, pk(~NOsK)>
+    body = <~nid, ~fid, pk(~NOsk)>
     noc  = <body, sign(body, rootSk)>
   in
   [
-    !RootSk(~fid, rootSk), Fr(~nid), Fr(~NOsK)
+    !RootSk(~fid, rootSk), Fr(~nid), Fr(~NOsk)
   ]--[
     NodeCommissioned(~nid, ~fid)
   ]->[
-    !NOsK(~nid, ~fid, ~NOsK, noc),
+    !NOsk(~nid, ~fid, ~NOsk, noc),
     !NodeInfo(~nid, ~fid),
     Out(noc)
   ]
 
 rule Expire_NOC:
   [
-    !NOsK(nid, fid, NOsK, noc)
+    !NOsk(nid, fid, NOsk, noc)
   ]--[
     NOC_Expired(nid),
     OnlyOnce(<'expire', nid>)
   ]->[ ]
 
-rule NOsK_Leak:
+rule NOsk_Leak:
   [
-    !NOsK(nid, fid, NOsK, noc)
+    !NOsk(nid, fid, NOsk, noc)
   ]--[
-    Leak_NOsK(nid)
+    Leak_NOsk(nid)
   ]->[
-    Out(NOsK)
+    Out(NOsk)
   ]
 
 rule IPK_Leak:
@@ -62,88 +62,88 @@ rule IPK_Leak:
 
 rule iEphsk_Leak:
   [
-    !I_Eph(iNid, iEphpK, ~iEphsK)
+    !I_Eph(iNid, iEphpk, ~iEphsk)
   ]--[
-    Leak_iEphsk(iNid, iEphpK),
-    Leak_Eph(iEphpK)
+    Leak_iEphsk(iNid, iEphpk),
+    Leak_Eph(iEphpk)
   ]->[
-    Out(~iEphsK)
+    Out(~iEphsk)
   ]
 
 rule rEphsk_Leak:
   [
-    !R_Eph(rNid, rEphpK, ~rEphsK)
+    !R_Eph(rNid, rEphpk, ~rEphsk)
   ]--[
-    Leak_rEphsk(rNid, rEphpK),
-    Leak_Eph(rEphpK)
+    Leak_rEphsk(rNid, rEphpk),
+    Leak_Eph(rEphpk)
   ]->[
-    Out(~rEphsK)
+    Out(~rEphsk)
   ]
 
 rule I_Sigma1:
   let
-    iEphpK = 'g'^~iEphsK
+    iEphpk = 'g'^~iEphsk
     destId = hmac(ipk, <~iRand, rootPk, ~fid, rNid>)
-    Msg1 = <'Sigma1', ~iRand, ~iSid, destId, iEphpK, 'noResumption'>
+    Msg1 = <'Sigma1', ~iRand, ~iSid, destId, iEphpk, 'noResumption'>
   in
   [
-    !NOsK(iNid, ~fid, iNOsK, nocI),
+    !NOsk(iNid, ~fid, iNOsk, nocI),
     !NodeInfo(rNid, ~fid),
     !Fabric(~fid, rootPk, ipk),
-    Fr(~iEphsK), Fr(~iRand), Fr(~iSid)
+    Fr(~iEphsk), Fr(~iRand), Fr(~iSid)
   ]--[
     I_Sent1(iNid, rNid, destId),
-    Eph_I(iNid, iEphpK, ~iEphsK),
+    Eph_I(iNid, iEphpk, ~iEphsk),
     UseOwn(iNid)
   ]->[
-    I_St1(iNid, rNid, ~fid, ~iEphsK, Msg1),
-    !I_Eph(iNid, iEphpK, ~iEphsK),
+    I_St1(iNid, rNid, ~fid, ~iEphsk, Msg1),
+    !I_Eph(iNid, iEphpk, ~iEphsk),
     Out(Msg1)
   ]
 
 rule R_Sigma2:
   let
     destId = hmac(ipk, <iRand, rootPk, ~fid, rNid>)
-    Msg1   = <'Sigma1', iRand, iSid, destId, iEphpK, 'noResumption'>
-    rEphpK = 'g'^~rEphsK
-    SS     = iEphpK^~rEphsK
-    sig2   = sign(<nocR, rEphpK, iEphpK>, rNOsK)
+    Msg1   = <'Sigma1', iRand, iSid, destId, iEphpk, 'noResumption'>
+    rEphpk = 'g'^~rEphsk
+    SS     = iEphpk^~rEphsk
+    sig2   = sign(<nocR, rEphpk, iEphpk>, rNOsk)
     th2    = h(Msg1)
-    s2k    = kdf(SS, <ipk, ~rRand, rEphpK, th2>, 'Sigma2')
+    s2k    = kdf(SS, <ipk, ~rRand, rEphpk, th2>, 'Sigma2')
     enc2   = aead_enc(s2k, <nocR, sig2, ~resId>, 'empty', 'NCASE_Sigma2N')
-    Msg2   = <'Sigma2', ~rRand, ~rSid, rEphpK, enc2>
+    Msg2   = <'Sigma2', ~rRand, ~rSid, rEphpk, enc2>
   in
   [
     In(Msg1),
-    !NOsK(rNid, ~fid, rNOsK, nocR),
+    !NOsk(rNid, ~fid, rNOsk, nocR),
     !Fabric(~fid, rootPk, ipk),
-    Fr(~rEphsK),
+    Fr(~rEphsk),
     Fr(~rRand),
     Fr(~rSid),
     Fr(~resId)
   ]--[
     R_ValidSigma1(rNid, ~fid, destId),
-    Running_R_Sigma2(rNid, <iEphpK, rEphpK, ~rRand, th2>),
+    Running_R_Sigma2(rNid, <iEphpk, rEphpk, ~rRand, th2>),
     Transcript_R(rNid, h(<Msg1, Msg2>)),
-    Eph_R(rNid, rEphpK, ~rEphsK),
+    Eph_R(rNid, rEphpk, ~rEphsk),
     UseOwn(rNid)
   ]->[
-    R_St1(rNid, ~fid, ~rEphsK, iEphpK, Msg1, Msg2, s2k, ~resId),
-    !R_Eph(rNid, rEphpK, ~rEphsK),
+    R_St1(rNid, ~fid, ~rEphsk, iEphpk, Msg1, Msg2, s2k, ~resId),
+    !R_Eph(rNid, rEphpk, ~rEphsk),
     Out(Msg2)
   ]
 
 rule I_Sigma3:
   let
-    iEphpK = 'g'^~iEphsK
-    SS     = rEphpK^~iEphsK
+    iEphpk = 'g'^~iEphsk
+    SS     = rEphpk^~iEphsk
     th2    = h(Msg1)
-    s2k    = kdf(SS, <ipk, rRand, rEphpK, th2>, 'Sigma2')
+    s2k    = kdf(SS, <ipk, rRand, rEphpk, th2>, 'Sigma2')
     bodyR  = <rNid, ~fid, pkR>
     nocR   = <bodyR, certSigR>
     enc2   = aead_enc(s2k, <nocR, sig2, resId>, 'empty', 'NCASE_Sigma2N')
-    Msg2   = <'Sigma2', rRand, rSid, rEphpK, enc2>
-    sig3   = sign(<nocI, iEphpK, rEphpK>, iNOsK)
+    Msg2   = <'Sigma2', rRand, rSid, rEphpk, enc2>
+    sig3   = sign(<nocI, iEphpk, rEphpk>, iNOsk)
     th3    = h(<Msg1, Msg2>)
     s3k    = kdf(SS, <ipk, th3>, 'Sigma3')
     enc3   = aead_enc(s3k, <nocI, sig3>, 'empty', 'NCASE_Sigma3N')
@@ -151,29 +151,29 @@ rule I_Sigma3:
     sk     = kdf(SS, <ipk, h(<Msg1, Msg2, Msg3>)>, 'SessionKeys')
   in
   [
-    I_St1(iNid, rNid, ~fid, ~iEphsK, Msg1),
+    I_St1(iNid, rNid, ~fid, ~iEphsk, Msg1),
     In(Msg2),
-    !NOsK(iNid, ~fid, iNOsK, nocI),
+    !NOsk(iNid, ~fid, iNOsk, nocI),
     !Fabric(~fid, rootPk, ipk)
   ]--[
     Eq(verify(certSigR, bodyR, rootPk), true),
-    Eq(verify(sig2, <nocR, rEphpK, iEphpK>, pkR), true),
-    Commit_I(iNid, rNid, ~fid, <iEphpK, rEphpK, rRand, th2>),
-    Running_I(iNid, rNid, ~fid, iEphpK, rEphpK, sk),
+    Eq(verify(sig2, <nocR, rEphpk, iEphpk>, pkR), true),
+    Commit_I(iNid, rNid, ~fid, <iEphpk, rEphpk, rRand, th2>),
+    Running_I(iNid, rNid, ~fid, iEphpk, rEphpk, sk),
     Transcript_I(iNid, rNid, th3),
-    SS_I(iNid, rNid, ~fid, iEphpK, rEphpK, SS),
-    SK_I(iNid, rNid, ~fid, iEphpK, rEphpK, sk),
+    SS_I(iNid, rNid, ~fid, iEphpk, rEphpk, SS),
+    SK_I(iNid, rNid, ~fid, iEphpk, rEphpk, sk),
     UseOwn(iNid),
     UseValid(iNid, rNid)
   ]->[
-    I_St2(iNid, rNid, ~fid, iEphpK, rEphpK, SS, resId),
+    I_St2(iNid, rNid, ~fid, iEphpk, rEphpk, SS, resId),
     Out(Msg3)
   ]
 
 rule R_Finish:
   let
-    rEphpK = 'g'^~rEphsK
-    SS     = iEphpK^~rEphsK
+    rEphpk = 'g'^~rEphsk
+    SS     = iEphpk^~rEphsk
     th3    = h(<Msg1, Msg2>)
     s3k    = kdf(SS, <ipk, th3>, 'Sigma3')
     bodyI  = <iNid, ~fid, pkI>
@@ -183,30 +183,30 @@ rule R_Finish:
     sk     = kdf(SS, <ipk, h(<Msg1, Msg2, Msg3>)>, 'SessionKeys')
   in
   [
-    R_St1(rNid, ~fid, ~rEphsK, iEphpK, Msg1, Msg2, s2k, ~resId),
+    R_St1(rNid, ~fid, ~rEphsk, iEphpk, Msg1, Msg2, s2k, ~resId),
     In(Msg3),
     !Fabric(~fid, rootPk, ipk)
   ]--[
     Eq(verify(certSigI, bodyI, rootPk), true),
-    Eq(verify(sig3, <nocI, iEphpK, rEphpK>, pkI), true),
-    Commit_R(rNid, iNid, ~fid, iEphpK, rEphpK, sk),
-    SS_R(rNid, iNid, ~fid, iEphpK, rEphpK, SS),
-    SK_R(rNid, iNid, ~fid, iEphpK, rEphpK, sk),
+    Eq(verify(sig3, <nocI, iEphpk, rEphpk>, pkI), true),
+    Commit_R(rNid, iNid, ~fid, iEphpk, rEphpk, sk),
+    SS_R(rNid, iNid, ~fid, iEphpk, rEphpk, SS),
+    SK_R(rNid, iNid, ~fid, iEphpk, rEphpk, sk),
     UseValid(rNid, iNid)
   ]->[
-    R_ResSt(rNid, iNid, ~fid, iEphpK, rEphpK, SS, ~resId),
+    R_ResSt(rNid, iNid, ~fid, iEphpk, rEphpk, SS, ~resId),
     Out(<'StatusReport', 'SUCCESS', 'SECURE_CHANNEL', 'SESSION_ESTABLISHMENT_SUCCESS'>)
   ]
 
 // SigmaFinished（StatusReport）を受け取ってセッション確立。Unsecured Session で送られるので平文・完全性保護なし
 rule I_Finished:
   [
-    I_St2(iNid, rNid, ~fid, iEphpK, rEphpK, SS, resId),
+    I_St2(iNid, rNid, ~fid, iEphpk, rEphpk, SS, resId),
     In(<'StatusReport', 'SUCCESS', 'SECURE_CHANNEL', 'SESSION_ESTABLISHMENT_SUCCESS'>)
   ]--[
-    Established_I(iNid, rNid, ~fid, iEphpK, rEphpK)
+    Established_I(iNid, rNid, ~fid, iEphpk, rEphpk)
   ]->[
-    I_ResSt(iNid, rNid, ~fid, iEphpK, rEphpK, SS, resId)
+    I_ResSt(iNid, rNid, ~fid, iEphpk, rEphpk, SS, resId)
   ]
 
 restriction Equality:
@@ -223,243 +223,243 @@ restriction peer_not_expired:
 
 // 例外なしの秘匿性
 lemma i_secrecy_SS:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
   "
 
 // 例外（漏洩）を OR でつないだ全組合せ。verified の組合せは安全の十分条件
-lemma i_secrecy_SS_not_Leak_peerNOsK:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_peerNOsk:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(rNid) @ #k & #k < #i)
+   | (Ex #k. Leak_NOsk(rNid) @ #k & #k < #i)
   "
 
-lemma i_secrecy_SS_not_Leak_ownNOsK:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_ownNOsk:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(iNid) @ #k & #k < #i)
+   | (Ex #k. Leak_NOsk(iNid) @ #k & #k < #i)
   "
 
 lemma i_secrecy_SS_not_Leak_iEph:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #l. Leak_Eph(iEphpK) @ #l)
+   | (Ex #l. Leak_Eph(iEphpk) @ #l)
   "
 
 lemma i_secrecy_SS_not_Leak_rEph:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #l. Leak_Eph(rEphpK) @ #l)
+   | (Ex #l. Leak_Eph(rEphpk) @ #l)
   "
 
 lemma i_secrecy_SS_not_Leak_IPK:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
    | (Ex #l. Leak_IPK(fid) @ #l)
   "
 
-lemma i_secrecy_SS_not_Leak_peerNOsK_ownNOsK:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_peerNOsk_ownNOsk:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(rNid) @ #k & #k < #i)
-   | (Ex #k. Leak_NOsK(iNid) @ #k & #k < #i)
+   | (Ex #k. Leak_NOsk(rNid) @ #k & #k < #i)
+   | (Ex #k. Leak_NOsk(iNid) @ #k & #k < #i)
   "
 
-lemma i_secrecy_SS_not_Leak_peerNOsK_iEph:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_peerNOsk_iEph:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(rNid) @ #k & #k < #i)
-   | (Ex #l. Leak_Eph(iEphpK) @ #l)
+   | (Ex #k. Leak_NOsk(rNid) @ #k & #k < #i)
+   | (Ex #l. Leak_Eph(iEphpk) @ #l)
   "
 
-lemma i_secrecy_SS_not_Leak_peerNOsK_rEph:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_peerNOsk_rEph:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(rNid) @ #k & #k < #i)
-   | (Ex #l. Leak_Eph(rEphpK) @ #l)
+   | (Ex #k. Leak_NOsk(rNid) @ #k & #k < #i)
+   | (Ex #l. Leak_Eph(rEphpk) @ #l)
   "
 
-lemma i_secrecy_SS_not_Leak_peerNOsK_IPK:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_peerNOsk_IPK:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(rNid) @ #k & #k < #i)
+   | (Ex #k. Leak_NOsk(rNid) @ #k & #k < #i)
    | (Ex #l. Leak_IPK(fid) @ #l)
   "
 
-lemma i_secrecy_SS_not_Leak_ownNOsK_iEph:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_ownNOsk_iEph:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(iNid) @ #k & #k < #i)
-   | (Ex #l. Leak_Eph(iEphpK) @ #l)
+   | (Ex #k. Leak_NOsk(iNid) @ #k & #k < #i)
+   | (Ex #l. Leak_Eph(iEphpk) @ #l)
   "
 
-lemma i_secrecy_SS_not_Leak_ownNOsK_rEph:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_ownNOsk_rEph:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(iNid) @ #k & #k < #i)
-   | (Ex #l. Leak_Eph(rEphpK) @ #l)
+   | (Ex #k. Leak_NOsk(iNid) @ #k & #k < #i)
+   | (Ex #l. Leak_Eph(rEphpk) @ #l)
   "
 
-lemma i_secrecy_SS_not_Leak_ownNOsK_IPK:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_ownNOsk_IPK:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(iNid) @ #k & #k < #i)
+   | (Ex #k. Leak_NOsk(iNid) @ #k & #k < #i)
    | (Ex #l. Leak_IPK(fid) @ #l)
   "
 
 lemma i_secrecy_SS_not_Leak_iEph_rEph:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #l. Leak_Eph(iEphpK) @ #l)
-   | (Ex #l. Leak_Eph(rEphpK) @ #l)
+   | (Ex #l. Leak_Eph(iEphpk) @ #l)
+   | (Ex #l. Leak_Eph(rEphpk) @ #l)
   "
 
 lemma i_secrecy_SS_not_Leak_iEph_IPK:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #l. Leak_Eph(iEphpK) @ #l)
+   | (Ex #l. Leak_Eph(iEphpk) @ #l)
    | (Ex #l. Leak_IPK(fid) @ #l)
   "
 
 lemma i_secrecy_SS_not_Leak_rEph_IPK:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #l. Leak_Eph(rEphpK) @ #l)
+   | (Ex #l. Leak_Eph(rEphpk) @ #l)
    | (Ex #l. Leak_IPK(fid) @ #l)
   "
 
-lemma i_secrecy_SS_not_Leak_peerNOsK_ownNOsK_iEph:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_peerNOsk_ownNOsk_iEph:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(rNid) @ #k & #k < #i)
-   | (Ex #k. Leak_NOsK(iNid) @ #k & #k < #i)
-   | (Ex #l. Leak_Eph(iEphpK) @ #l)
+   | (Ex #k. Leak_NOsk(rNid) @ #k & #k < #i)
+   | (Ex #k. Leak_NOsk(iNid) @ #k & #k < #i)
+   | (Ex #l. Leak_Eph(iEphpk) @ #l)
   "
 
-lemma i_secrecy_SS_not_Leak_peerNOsK_ownNOsK_rEph:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_peerNOsk_ownNOsk_rEph:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(rNid) @ #k & #k < #i)
-   | (Ex #k. Leak_NOsK(iNid) @ #k & #k < #i)
-   | (Ex #l. Leak_Eph(rEphpK) @ #l)
+   | (Ex #k. Leak_NOsk(rNid) @ #k & #k < #i)
+   | (Ex #k. Leak_NOsk(iNid) @ #k & #k < #i)
+   | (Ex #l. Leak_Eph(rEphpk) @ #l)
   "
 
-lemma i_secrecy_SS_not_Leak_peerNOsK_ownNOsK_IPK:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_peerNOsk_ownNOsk_IPK:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(rNid) @ #k & #k < #i)
-   | (Ex #k. Leak_NOsK(iNid) @ #k & #k < #i)
+   | (Ex #k. Leak_NOsk(rNid) @ #k & #k < #i)
+   | (Ex #k. Leak_NOsk(iNid) @ #k & #k < #i)
    | (Ex #l. Leak_IPK(fid) @ #l)
   "
 
-lemma i_secrecy_SS_not_Leak_peerNOsK_iEph_rEph:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_peerNOsk_iEph_rEph:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(rNid) @ #k & #k < #i)
-   | (Ex #l. Leak_Eph(iEphpK) @ #l)
-   | (Ex #l. Leak_Eph(rEphpK) @ #l)
+   | (Ex #k. Leak_NOsk(rNid) @ #k & #k < #i)
+   | (Ex #l. Leak_Eph(iEphpk) @ #l)
+   | (Ex #l. Leak_Eph(rEphpk) @ #l)
   "
 
-lemma i_secrecy_SS_not_Leak_peerNOsK_iEph_IPK:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_peerNOsk_iEph_IPK:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(rNid) @ #k & #k < #i)
-   | (Ex #l. Leak_Eph(iEphpK) @ #l)
+   | (Ex #k. Leak_NOsk(rNid) @ #k & #k < #i)
+   | (Ex #l. Leak_Eph(iEphpk) @ #l)
    | (Ex #l. Leak_IPK(fid) @ #l)
   "
 
-lemma i_secrecy_SS_not_Leak_peerNOsK_rEph_IPK:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_peerNOsk_rEph_IPK:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(rNid) @ #k & #k < #i)
-   | (Ex #l. Leak_Eph(rEphpK) @ #l)
+   | (Ex #k. Leak_NOsk(rNid) @ #k & #k < #i)
+   | (Ex #l. Leak_Eph(rEphpk) @ #l)
    | (Ex #l. Leak_IPK(fid) @ #l)
   "
 
-lemma i_secrecy_SS_not_Leak_ownNOsK_iEph_rEph:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_ownNOsk_iEph_rEph:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(iNid) @ #k & #k < #i)
-   | (Ex #l. Leak_Eph(iEphpK) @ #l)
-   | (Ex #l. Leak_Eph(rEphpK) @ #l)
+   | (Ex #k. Leak_NOsk(iNid) @ #k & #k < #i)
+   | (Ex #l. Leak_Eph(iEphpk) @ #l)
+   | (Ex #l. Leak_Eph(rEphpk) @ #l)
   "
 
-lemma i_secrecy_SS_not_Leak_ownNOsK_iEph_IPK:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_ownNOsk_iEph_IPK:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(iNid) @ #k & #k < #i)
-   | (Ex #l. Leak_Eph(iEphpK) @ #l)
+   | (Ex #k. Leak_NOsk(iNid) @ #k & #k < #i)
+   | (Ex #l. Leak_Eph(iEphpk) @ #l)
    | (Ex #l. Leak_IPK(fid) @ #l)
   "
 
-lemma i_secrecy_SS_not_Leak_ownNOsK_rEph_IPK:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_ownNOsk_rEph_IPK:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(iNid) @ #k & #k < #i)
-   | (Ex #l. Leak_Eph(rEphpK) @ #l)
+   | (Ex #k. Leak_NOsk(iNid) @ #k & #k < #i)
+   | (Ex #l. Leak_Eph(rEphpk) @ #l)
    | (Ex #l. Leak_IPK(fid) @ #l)
   "
 
 lemma i_secrecy_SS_not_Leak_iEph_rEph_IPK:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #l. Leak_Eph(iEphpK) @ #l)
-   | (Ex #l. Leak_Eph(rEphpK) @ #l)
+   | (Ex #l. Leak_Eph(iEphpk) @ #l)
+   | (Ex #l. Leak_Eph(rEphpk) @ #l)
    | (Ex #l. Leak_IPK(fid) @ #l)
   "
 
-lemma i_secrecy_SS_not_Leak_peerNOsK_ownNOsK_iEph_rEph:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_peerNOsk_ownNOsk_iEph_rEph:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(rNid) @ #k & #k < #i)
-   | (Ex #k. Leak_NOsK(iNid) @ #k & #k < #i)
-   | (Ex #l. Leak_Eph(iEphpK) @ #l)
-   | (Ex #l. Leak_Eph(rEphpK) @ #l)
+   | (Ex #k. Leak_NOsk(rNid) @ #k & #k < #i)
+   | (Ex #k. Leak_NOsk(iNid) @ #k & #k < #i)
+   | (Ex #l. Leak_Eph(iEphpk) @ #l)
+   | (Ex #l. Leak_Eph(rEphpk) @ #l)
   "
 
-lemma i_secrecy_SS_not_Leak_peerNOsK_ownNOsK_iEph_IPK:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_peerNOsk_ownNOsk_iEph_IPK:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(rNid) @ #k & #k < #i)
-   | (Ex #k. Leak_NOsK(iNid) @ #k & #k < #i)
-   | (Ex #l. Leak_Eph(iEphpK) @ #l)
+   | (Ex #k. Leak_NOsk(rNid) @ #k & #k < #i)
+   | (Ex #k. Leak_NOsk(iNid) @ #k & #k < #i)
+   | (Ex #l. Leak_Eph(iEphpk) @ #l)
    | (Ex #l. Leak_IPK(fid) @ #l)
   "
 
-lemma i_secrecy_SS_not_Leak_peerNOsK_ownNOsK_rEph_IPK:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_peerNOsk_ownNOsk_rEph_IPK:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(rNid) @ #k & #k < #i)
-   | (Ex #k. Leak_NOsK(iNid) @ #k & #k < #i)
-   | (Ex #l. Leak_Eph(rEphpK) @ #l)
+   | (Ex #k. Leak_NOsk(rNid) @ #k & #k < #i)
+   | (Ex #k. Leak_NOsk(iNid) @ #k & #k < #i)
+   | (Ex #l. Leak_Eph(rEphpk) @ #l)
    | (Ex #l. Leak_IPK(fid) @ #l)
   "
 
-lemma i_secrecy_SS_not_Leak_peerNOsK_iEph_rEph_IPK:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_peerNOsk_iEph_rEph_IPK:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(rNid) @ #k & #k < #i)
-   | (Ex #l. Leak_Eph(iEphpK) @ #l)
-   | (Ex #l. Leak_Eph(rEphpK) @ #l)
+   | (Ex #k. Leak_NOsk(rNid) @ #k & #k < #i)
+   | (Ex #l. Leak_Eph(iEphpk) @ #l)
+   | (Ex #l. Leak_Eph(rEphpk) @ #l)
    | (Ex #l. Leak_IPK(fid) @ #l)
   "
 
-lemma i_secrecy_SS_not_Leak_ownNOsK_iEph_rEph_IPK:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+lemma i_secrecy_SS_not_Leak_ownNOsk_iEph_rEph_IPK:
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(iNid) @ #k & #k < #i)
-   | (Ex #l. Leak_Eph(iEphpK) @ #l)
-   | (Ex #l. Leak_Eph(rEphpK) @ #l)
+   | (Ex #k. Leak_NOsk(iNid) @ #k & #k < #i)
+   | (Ex #l. Leak_Eph(iEphpk) @ #l)
+   | (Ex #l. Leak_Eph(rEphpk) @ #l)
    | (Ex #l. Leak_IPK(fid) @ #l)
   "
 
 lemma i_secrecy_SS_not_Leak_all:
-  "All iNid rNid fid iEphpK rEphpK SS #i. SS_I(iNid, rNid, fid, iEphpK, rEphpK, SS) @ #i ==>
+  "All iNid rNid fid iEphpk rEphpk SS #i. SS_I(iNid, rNid, fid, iEphpk, rEphpk, SS) @ #i ==>
    not (Ex #j. K(SS) @ #j)
-   | (Ex #k. Leak_NOsK(rNid) @ #k & #k < #i)
-   | (Ex #k. Leak_NOsK(iNid) @ #k & #k < #i)
-   | (Ex #l. Leak_Eph(iEphpK) @ #l)
-   | (Ex #l. Leak_Eph(rEphpK) @ #l)
+   | (Ex #k. Leak_NOsk(rNid) @ #k & #k < #i)
+   | (Ex #k. Leak_NOsk(iNid) @ #k & #k < #i)
+   | (Ex #l. Leak_Eph(iEphpk) @ #l)
+   | (Ex #l. Leak_Eph(rEphpk) @ #l)
    | (Ex #l. Leak_IPK(fid) @ #l)
   "
 
