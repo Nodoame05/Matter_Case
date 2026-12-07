@@ -51,8 +51,8 @@ Matter-Case/
 
 | 記号 | 鍵 | lemma で例外として扱う漏洩 |
 |---|---|---|
-| peerNOsK | 相手ノードの NOC 秘密鍵 | セッション確立（#i）より前の漏洩だけ |
-| ownNOsK | 自分の NOC 秘密鍵 | #i より前の漏洩だけ |
+| peerNOsk | 相手ノードの NOC 秘密鍵 | セッション確立（#i）より前の漏洩だけ |
+| ownNOsk | 自分の NOC 秘密鍵 | #i より前の漏洩だけ |
 | iEph | そのセッションの Initiator 一時秘密鍵 | すべての漏洩 |
 | rEph | そのセッションの Responder 一時秘密鍵 | すべての漏洩 |
 | IPK | そのファブリックの Identity Protection Key | すべての漏洩 |
@@ -68,7 +68,7 @@ Matter-Case/
 
 ### 省略したもの
 
-`case_resumption.spthy` は CASE 本体を「正しく完了した」ことに抽象化しており、NOsK の漏洩は扱わない。
+`case_resumption.spthy` は CASE 本体を「正しく完了した」ことに抽象化しており、NOsk の漏洩は扱わない。
 
 ## 実行方法
 
@@ -90,7 +90,7 @@ MODE=lkgt    ./run.sh    # LKGT の有効期限の lemma だけ
 tamarin-prover --derivcheck-timeout=60 --prove=boundary_sk_I models/case.spthy
 
 # 攻撃トレース（attack_*、case_finished）：探索制約つき
-tamarin-prover --derivcheck-timeout=60 -D=SEARCH --prove=attack_sk_I_IPK_peerNOsK models/case.spthy
+tamarin-prover --derivcheck-timeout=60 -D=SEARCH --prove=attack_sk_I_IPK_peerNOsk models/case.spthy
 
 # 有効期限の exists-trace（expiry_executable、attack_expired_key_*）
 tamarin-prover --derivcheck-timeout=60 -D=SEARCH_EXP --prove=expiry_executable models/case.spthy
@@ -122,13 +122,13 @@ mv case_*_out.txt ../results/boundary/
 ```sh
 cd boundary
 # OR 形・AND 形の lemma（all-traces）：まず制約なし
-tamarin-prover --derivcheck-timeout=60 --prove=i_secrecy_sk_not_Leak_Ipk case_i_secrecy_sk.spthy
+tamarin-prover --derivcheck-timeout=60 --prove=i_secrecy_sk_not_Leak_IPK case_i_secrecy_sk.spthy
 
 # 制約なしで反例探索が終わらない lemma：探索制約つき（falsified だけを採用する）
-tamarin-prover --derivcheck-timeout=60 -D=SEARCH --prove=auth_I_R_not_Leak_peerNOsK case_auth_I_R.spthy
+tamarin-prover --derivcheck-timeout=60 -D=SEARCH --prove=auth_I_R_not_Leak_peerNOsk case_auth_I_R.spthy
 
 # attack_*（exists-trace）：探索制約つき
-tamarin-prover --derivcheck-timeout=60 -D=SEARCH --prove=attack_I_R_by_Ipk_peerNOsK case_auth_I_R.spthy
+tamarin-prover --derivcheck-timeout=60 -D=SEARCH --prove=attack_I_R_by_IPK_peerNOsk case_auth_I_R.spthy
 ```
 
 探索制約（ファブリック 1 つ、Initiator と Responder 各 1 セッション、ノード 2 台、期限切れなし）はトレースを絞るだけなので、その中で見つかった反例・攻撃トレースは元のモデルでも成り立つ。制約つきで出た all-traces の verified は証明にならないので使わない。
