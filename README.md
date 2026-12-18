@@ -10,6 +10,7 @@ SCIS 2027 発表「Matter CASEプロトコルにおける鍵漏洩条件の網�
 ```
 Matter-Case/
 ├── README.md
+├── Matter-1.6-Core-Specification.pdf 　　Matterの仕様書
 ├── models/
 │   ├── case.spthy               CASE 本体：安全境界、前方秘匿性、NOC の有効期限（時計が正確 / LKGT）
 │   └── case_resumption.spthy    Session Resumption：再開鍵の境界と認証
